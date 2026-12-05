@@ -4,7 +4,7 @@
 
 & {
     $source = 'https://raw.githubusercontent.com/LombreBlanche34/LombreScripts/main/scripts'
-    $files  = 'lombreModules.js', 'kovaaks.js', 'noCustomWeaponSounds.js', 'noSkins.js', 'spawnAlert.js'
+    $files  = 'lombreModules.js', 'kovaaks.js', 'noCustomWeaponSounds.js', 'noSkins.js', 'spawnAlert.js', 'soundMixer.js'
     # Older single-file versions of the same scripts: they would run twice next to the new ones
     $legacy = 'kovaaks_simulator.js', 'no_custom-weapon-sounds.js', 'no_custom_weapon_sounds.js'
     $kute   = Join-Path $env:USERPROFILE 'Documents\kute'

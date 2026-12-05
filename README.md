@@ -6,6 +6,7 @@ Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client, by L
 - [No Custom Weapon Sounds](#-no-custom-weapon-sounds): no more weird skin sounds
 - [No Skins](#-no-skins): everyone with default skins, clean and easy to read
 - [Spawn Alert](#-spawn-alert): a short text when an enemy respawns
+- [Sound Mixer](#%EF%B8%8F-sound-mixer): the volume of every type of sound, one by one
 - [Install in 1 minute](#install-1-minute)
 
 ---
@@ -121,6 +122,37 @@ When an **enemy respawns**, a short text shows at the top of your screen: **"Nam
 
 ---
 
+## 🎚️ Sound Mixer
+
+Change the volume of **each type of sound** on its own, from 0% (muted) to 200%.
+Your sounds and the enemies' sounds have **separate sliders**: turn the enemy footsteps up and your own shots down, for example.
+
+- Shots, footsteps, jump / land / slide, melee, reload / aim / equip: **yours** and **the enemies'** apart.
+- Hitmarkers, kill and headshot, damage taken, bullets flying near you.
+- Game mode sounds, taunts and sprays, menu and store, music and ambient, everything else.
+- **Any single sound** by its name, with the **custom sounds** list.
+
+![Sound Mixer in the Modules menu](media/sound-mixer.jpg)
+
+<details>
+<summary><b>Settings</b> (in the <b>Modules</b> menu)</summary>
+
+| Setting | What it does | Default |
+|---|---|---|
+| status | Turns the script on or off | on |
+| my ... / enemy ... | Volume of your sounds / the other players' sounds of that type (%) | 100 |
+| hitmarkers, kill and headshot, damage taken... | Volume of that type of sound (%) | 100 |
+| custom sounds | Volume of precise sounds, by name: `{ "pop_3": 0, "weapon_4*": 50 }`. A name ending with `*` takes every sound starting with it. Wins over the sliders | `{}` |
+| show sound names | Shows the last sounds played (name, type, volume) at the bottom right, to know which name to put in custom sounds | off |
+
+**Good to know:**
+- 0% mutes the sound. Above 100%, a sound can only go up to the game's max volume.
+- The other scripts still apply: if **Kovaaks** mutes a sound, the Sound Mixer can't bring it back.
+
+</details>
+
+---
+
 ## ⚙️ Lombre Modules
 
 Adds the **Modules** button to the Krunker menu, with the settings of all the scripts (search, import / export, reset).
@@ -164,7 +196,7 @@ When a new version is out, a message shows up in game. Run the install again (Op
 
 ## Uninstall
 
-Delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`, `spawnAlert.js`.
+Delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`, `spawnAlert.js`, `soundMixer.js`.
 
 ## Help
 
