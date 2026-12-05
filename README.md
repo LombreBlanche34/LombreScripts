@@ -2,11 +2,71 @@
 
 Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client, by Lombre_Blanche.
 
-| Script | What it does |
-|---|---|
-| **Kovaaks Simulator** | Hit sounds get higher and higher as you chain hits (like Kovaak's), your own gunshots are muted, and a sound plays when you get a kill. Recommended mod: **LombreKovaaksHS** |
-| **No Custom Weapon Sounds** | Weapon skins keep the normal gun sound, for you and/or for enemies. |
-| **Lombre Modules** | Adds the **Modules** button to the Krunker menu, where you can change the settings of the scripts. Needed by the two others. |
+- [Kovaaks Simulator](#-kovaaks-simulator): satisfying hit and kill sounds
+- [No Custom Weapon Sounds](#-no-custom-weapon-sounds): no more weird skin sounds
+- [Install in 1 minute](#install-1-minute)
+
+---
+
+## 🎯 Kovaaks Simulator
+
+Makes Krunker sound like an aim trainer (Kovaak's).
+
+- **Hit sounds go higher and higher** while you keep hitting (head or body). Stop hitting for half a second and it starts low again. You *hear* your tracking.
+- **Your own gunshots are muted**, so you only hear your hits.
+- **Kill sound**: the headshot sound now plays when **you get a kill**, instead of on every headshot.
+
+> 💡 Use it with my mod **LombreKovaaksHS** the first time: it makes the effect very clear.
+
+[![Kovaaks Simulator demo](media/kovaaks-simulator-demo.jpg)](media/kovaaks-simulator-demo.mp4)
+
+<details>
+<summary><b>Settings</b> (in the <b>Modules</b> menu)</summary>
+
+| Setting | What it does | Default |
+|---|---|---|
+| status | Turns the script on or off | on |
+| reset delay | Time (ms) without a hit before the pitch goes back to normal | 500 |
+| pitch increment | How much higher each hit sounds | 0.5 |
+| max pitch | The highest the pitch can go | 10 |
+| hitmarker sounds | Which game sounds get the pitch effect | hit_0, crit_0, crit_1 |
+| kill sound volume | Volume of the kill sound | 0.5 |
+| kill sound you text color / username | How the script spots **your** kills in the kill feed (see below) | white / You |
+
+**"I can't change my name with it!"** These two settings do **not** change your name or color in the chat.
+The script reads the kill feed: when it sees **"You"** written in **white**, it plays the kill sound.
+Only change them if your kill feed shows something else (another color, another language...).
+
+</details>
+
+---
+
+## 🔇 No Custom Weapon Sounds
+
+Weapon skins with custom sounds (quacks, lasers, memes...) play the **normal gun sound** instead.
+If you use a mod with its own gun sounds, you get the mod's sounds.
+
+You choose: **your** weapons, **enemy** weapons, or both.
+
+[![No Custom Weapon Sounds demo](media/no-custom-weapon-sounds-demo.jpg)](media/no-custom-weapon-sounds-demo.mp4)
+
+<details>
+<summary><b>Settings</b> (in the <b>Modules</b> menu)</summary>
+
+| Setting | What it does | Default |
+|---|---|---|
+| status | Turns the script on or off | on |
+| my weapons | Normal sounds for your guns | on |
+| ennemi weapons | Normal sounds for enemy guns | on |
+
+</details>
+
+---
+
+## ⚙️ Lombre Modules
+
+Adds the **Modules** button to the Krunker menu, with the settings of all the scripts (search, import / export, reset).
+It's installed automatically and the other scripts need it.
 
 ---
 
@@ -37,12 +97,12 @@ Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client, by L
 
 ## Use
 
-- In game, press **Esc** and click **Modules** to change the settings (on/off, volume, pitch...).
+- In game, press **Esc** and click **Modules** to change the settings.
 - Turn a script off: **Kute settings, Client, Manage Userscripts**, and untick it.
 
 ## Update
 
-When a new version is out, a message shows up in game. Run the install again (Option A or B): it replaces the old files.
+When a new version is out, a message shows up in game. Run the install again (Option A or B): it replaces the old files. Your settings are kept.
 
 ## Uninstall
 
