@@ -18,6 +18,7 @@ Makes Krunker sound like an aim trainer (Kovaak's).
 - **Your own gunshots are muted**, so you only hear your hits.
 - **Kill sound**: the headshot sound now plays when **you get a kill**, instead of on every headshot.
 - **Your own character is muted**: no more footsteps, jumps, slides, knife swings, reloads or aim sounds from you. You still hear the enemies, your hits and kills.
+- **No loud sound when a Turf Wars game starts.**
 
 > 💡 Use it with my mod **LombreKovaaksHS** the first time: it makes the effect very clear.
 
@@ -37,6 +38,7 @@ https://github.com/user-attachments/assets/bb83665b-88da-4f4c-9563-6a36cbde3155
 | hitmarker sounds | Which game sounds get the pitch effect | hit_0, crit_0, crit_1 |
 | kill sound volume | Volume of the kill sound | 0.5 |
 | mute my character | Mutes all the sounds of **your** character (steps, jump, slide, knife, reload, aim, weapon swap) | on |
+| mute turf wars start | Mutes the loud sound at the start of Turf Wars games | on |
 | kill sound you text color / username | How the script spots **your** kills in the kill feed (see below) | white / You |
 
 **"I can't change my name with it!"** These two settings do **not** change your name or color in the chat.

@@ -1,1 +1,1 @@
-1.3.1;Your own character is now muted by default (option: mute my character)
+1.4.0;New option: mute the loud Turf Wars start sound (on by default)
