@@ -1,1 +1,1 @@
-1.0.0;New script: Sound Mixer
+1.0.1;Shows a notice when lombreModules.js is missing

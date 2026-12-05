@@ -155,6 +155,7 @@ Its menu in Modules has **3 sections**:
 
 Adds the **Modules** button to the Krunker menu, with the settings of all the scripts (search, import / export, reset).
 It's installed automatically and the other scripts need it.
+If it's missing, the scripts still work and show a notice: click **How to install**, or **Don't show again** to hide it for good.
 
 ---
 

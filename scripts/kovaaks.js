@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kovaaks Simulator
 // @author       Lombre_Blanche
-// @version      1.4.0
+// @version      1.4.1
 // @description  Progressive pitch hitmarkers, muted local shots, kill sound, mute of your own character and of the Turf Wars start sound. Settings: lombreModules.js
 // @run-at       document-end
 // @priority     10
@@ -16,7 +16,7 @@
     const console = (kuteCtx && kuteCtx._console) || window.console;
 
     const NAME = "kovaaks_sim.js";
-    const VERSION = "1.4.0";
+    const VERSION = "1.4.1";
     const TAG = "[LombreScripts] [Kovaaks_Simulator.js]";
     const PREFIX = "lombre_kovaaks_simulator_";
     const VERSION_URL = "https://raw.githubusercontent.com/LombreBlanche34/LombreScripts/main/versions/kovaaks.txt";
@@ -247,4 +247,39 @@
     }, 100);
 
     waitFor(() => document.getElementById("chatList"), watchKills, 500);
+
+    // ---------- lombreModules.js missing: one notice for all the scripts, can be turned off for good ----------
+    // (the key does not start with "lombre_", so it never shows up in the Modules menu)
+    const noModulesTimer = setTimeout(function warnNoModules() {
+        const HIDE_KEY = "lombreScripts_hideModulesWarning";
+        if (stopped || window.LombreModules || window.__lombreModulesWarned || localStorage.getItem(HIDE_KEY) === "1") return;
+        if (!document.body) return;
+        window.__lombreModulesWarned = true;
+        const box = document.createElement("div");
+        box.id = "lombreModulesWarning";
+        box.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483000;max-width:520px;" +
+            "background:#1a1a1a;color:#fff;border:1px solid #ff9800;border-radius:8px;padding:14px 18px;font:14px/1.45 sans-serif;" +
+            "box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:auto";
+        box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;color:#ff9800">LombreScripts: lombreModules.js is missing</div>
+            <div>The scripts still work, but without it you can't change their settings (the <b>Modules</b> menu)
+            and you won't see update messages. Run the installer again to add it.</div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+                <button data-a="how" style="background:#2196F3">How to install</button>
+                <button data-a="ok" style="background:#555">OK</button>
+                <button data-a="never" style="background:#444">Don't show again</button>
+            </div>`;
+        for (const b of box.querySelectorAll("button")) b.style.cssText += ";color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px";
+        for (const type of ["mousedown", "mouseup", "pointerdown", "pointerup", "keydown", "keyup"]) box.addEventListener(type, e => e.stopPropagation());
+        box.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const a = e.target.dataset && e.target.dataset.a;
+            if (a === "how") window.open("https://github.com/LombreBlanche34/LombreScripts#install-1-minute", "_blank");
+            if (a === "never") localStorage.setItem(HIDE_KEY, "1");
+            if (a === "ok" || a === "never") box.remove();
+        });
+        document.body.appendChild(box);
+        if (document.pointerLockElement) document.exitPointerLock();
+        info("lombreModules.js is missing: settings menu and update messages are off");
+    }, 15000);
+    teardown.push(() => clearTimeout(noModulesTimer));
 }).call(this);
