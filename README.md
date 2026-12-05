@@ -18,7 +18,9 @@ Makes Krunker sound like an aim trainer (Kovaak's).
 
 > 💡 Use it with my mod **LombreKovaaksHS** the first time: it makes the effect very clear.
 
-[![Kovaaks Simulator demo](media/kovaaks-simulator-demo.jpg)](media/kovaaks-simulator-demo.mp4)
+**Demo (sound ON):**
+
+https://github.com/user-attachments/assets/bb83665b-88da-4f4c-9563-6a36cbde3155
 
 <details>
 <summary><b>Settings</b> (in the <b>Modules</b> menu)</summary>
@@ -48,7 +50,9 @@ If you use a mod with its own gun sounds, you get the mod's sounds.
 
 You choose: **your** weapons, **enemy** weapons, or both.
 
-[![No Custom Weapon Sounds demo](media/no-custom-weapon-sounds-demo.jpg)](media/no-custom-weapon-sounds-demo.mp4)
+**Demo (sound ON):**
+
+https://github.com/user-attachments/assets/9140150a-fb5f-42c0-a179-41aa5713e469
 
 <details>
 <summary><b>Settings</b> (in the <b>Modules</b> menu)</summary>
