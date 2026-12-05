@@ -4,6 +4,7 @@ Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client, by L
 
 - [Kovaaks Simulator](#-kovaaks-simulator): satisfying hit and kill sounds
 - [No Custom Weapon Sounds](#-no-custom-weapon-sounds): no more weird skin sounds
+- [No Skins](#-no-skins): everyone with default skins, clean and easy to read
 - [Install in 1 minute](#install-1-minute)
 
 ---
@@ -67,6 +68,30 @@ https://github.com/user-attachments/assets/9140150a-fb5f-42c0-a179-41aa5713e469
 
 ---
 
+## 👤 No Skins
+
+Every player shows the **default look**: no weapon skins, hats, back items, faces or dyes.
+Easier to read fights, and no flashy skins in your face.
+
+- Only **your screen** changes: other players still see their skins.
+- It applies to **everyone, you included**.
+- Some **melee** items can still show.
+
+![No Skins on the Krunker Plaza](media/no-skins.jpg)
+
+<details>
+<summary><b>Settings</b> (in the <b>Modules</b> menu)</summary>
+
+| Setting | What it does | Default |
+|---|---|---|
+| status | Turns the script on or off (works from the next game you join) | on |
+
+**How it works:** custom games have a "No Cosmetics" option. When you join a game, the script turns this option on for you only, so the game itself shows everyone with default skins.
+
+</details>
+
+---
+
 ## ⚙️ Lombre Modules
 
 Adds the **Modules** button to the Krunker menu, with the settings of all the scripts (search, import / export, reset).
@@ -110,7 +135,7 @@ When a new version is out, a message shows up in game. Run the install again (Op
 
 ## Uninstall
 
-Delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`.
+Delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`.
 
 ## Help
 
