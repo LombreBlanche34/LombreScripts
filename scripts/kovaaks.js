@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Kovaaks Simulator
 // @author       Lombre_Blanche
-// @version      1.3.0
-// @description  Progressive pitch hitmarkers, muted local shots, kill sound, optional mute of your own character. Settings: lombreModules.js
+// @version      1.3.1
+// @description  Progressive pitch hitmarkers, muted local shots, kill sound, mute of your own character. Settings: lombreModules.js
 // @run-at       document-end
 // @priority     10
 // ==/UserScript==
@@ -16,7 +16,7 @@
     const console = (kuteCtx && kuteCtx._console) || window.console;
 
     const NAME = "kovaaks_sim.js";
-    const VERSION = "1.3.0";
+    const VERSION = "1.3.1";
     const TAG = "[LombreScripts] [Kovaaks_Simulator.js]";
     const PREFIX = "lombre_kovaaks_simulator_";
     const VERSION_URL = "https://raw.githubusercontent.com/LombreBlanche34/LombreScripts/main/versions/kovaaks.txt";
@@ -66,7 +66,7 @@
         kill_sound_volume: 0.5,
         kill_sound_you_text_color: ["rgb(255, 255, 255)", "#fff"],
         kill_sound_you_text_username: "You",
-        mute_my_character: false
+        mute_my_character: true
     };
 
     /** Values are saved JSON-encoded by the menu, but older ones are raw strings: accept both. */
@@ -109,7 +109,7 @@
             killVolume: num("kill_sound_volume"),
             youColors: set("kill_sound_you_text_color"),
             youName: String(get("kill_sound_you_text_username") ?? DEFAULTS.kill_sound_you_text_username).trim(),
-            muteMe: get("mute_my_character") === true
+            muteMe: (get("mute_my_character") ?? DEFAULTS.mute_my_character) === true
         };
         debug("Config", cfg);
     }
