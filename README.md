@@ -125,12 +125,11 @@ When an **enemy respawns**, a short text shows at the top of your screen: **"Nam
 ## 🎚️ Sound Mixer
 
 Change the volume of **each type of sound** on its own, from 0% (muted) to 200%.
-Your sounds and the enemies' sounds have **separate sliders**: turn the enemy footsteps up and your own shots down, for example.
+It adds **3 menus** in Modules:
 
-- Shots, footsteps, jump / land / slide, melee, reload / aim / equip: **yours** and **the enemies'** apart.
-- Hitmarkers, kill and headshot, damage taken, bullets flying near you.
-- Game mode sounds, taunts and sprays, menu and store, music and ambient, everything else.
-- **Any single sound** by its name, with the **custom sounds** list.
+- **my sounds**: your shots, footsteps, jump / land / slide, melee, reload / aim / equip, hitmarkers, kill and headshot.
+- **enemy sounds**: the other players' shots, footsteps, jump / land / slide, melee, reload / aim / equip, plus the damage you take and the bullets flying near you.
+- **other sounds**: game mode sounds, taunts and sprays, menu and store, music and ambient, everything else, and **any single sound** by its name.
 
 ![Sound Mixer in the Modules menu](media/sound-mixer.jpg)
 
@@ -139,11 +138,10 @@ Your sounds and the enemies' sounds have **separate sliders**: turn the enemy fo
 
 | Setting | What it does | Default |
 |---|---|---|
-| status | Turns the script on or off | on |
-| my ... / enemy ... | Volume of your sounds / the other players' sounds of that type (%) | 100 |
-| hitmarkers, kill and headshot, damage taken... | Volume of that type of sound (%) | 100 |
-| custom sounds | Volume of precise sounds, by name: `{ "pop_3": 0, "weapon_4*": 50 }`. A name ending with `*` takes every sound starting with it. Wins over the sliders | `{}` |
-| show sound names | Shows the last sounds played (name, type, volume) at the bottom right, to know which name to put in custom sounds | off |
+| on / off switch of each menu | Turns that menu on or off (its sounds go back to normal) | on |
+| the sliders | Volume of that type of sound (%) | 100 |
+| custom sounds (other sounds) | Volume of precise sounds, by name: `{ "pop_3": 0, "weapon_4*": 50 }`. A name ending with `*` takes every sound starting with it. Wins over the sliders | `{}` |
+| show sound names (other sounds) | Shows the last sounds played (name, menu, volume) at the bottom right, to know which name to put in custom sounds | off |
 
 **Good to know:**
 - 0% mutes the sound. Above 100%, a sound can only go up to the game's max volume.
