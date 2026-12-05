@@ -1,1 +1,1 @@
-1.2.1;Moved to the LombreScripts repo
+1.3.0;New option: mute my character (steps, jump, slide, knife, reload, aim)

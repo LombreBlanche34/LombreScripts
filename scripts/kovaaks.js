@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Kovaaks Simulator
 // @author       Lombre_Blanche
-// @version      1.2.1
-// @description  Progressive pitch hitmarkers, muted local shots and kill sound. Settings: lombreModules.js
+// @version      1.3.0
+// @description  Progressive pitch hitmarkers, muted local shots, kill sound, optional mute of your own character. Settings: lombreModules.js
 // @run-at       document-end
 // @priority     10
 // ==/UserScript==
@@ -16,7 +16,7 @@
     const console = (kuteCtx && kuteCtx._console) || window.console;
 
     const NAME = "kovaaks_sim.js";
-    const VERSION = "1.2.1";
+    const VERSION = "1.3.0";
     const TAG = "[LombreScripts] [Kovaaks_Simulator.js]";
     const PREFIX = "lombre_kovaaks_simulator_";
     const VERSION_URL = "https://raw.githubusercontent.com/LombreBlanche34/LombreScripts/main/versions/kovaaks.txt";
@@ -65,7 +65,8 @@
         hitmarker_sounds: ["hit_0", "crit_0", "crit_1"],
         kill_sound_volume: 0.5,
         kill_sound_you_text_color: ["rgb(255, 255, 255)", "#fff"],
-        kill_sound_you_text_username: "You"
+        kill_sound_you_text_username: "You",
+        mute_my_character: false
     };
 
     /** Values are saved JSON-encoded by the menu, but older ones are raw strings: accept both. */
@@ -107,7 +108,8 @@
             hitSounds: set("hitmarker_sounds"),
             killVolume: num("kill_sound_volume"),
             youColors: set("kill_sound_you_text_color"),
-            youName: String(get("kill_sound_you_text_username") ?? DEFAULTS.kill_sound_you_text_username).trim()
+            youName: String(get("kill_sound_you_text_username") ?? DEFAULTS.kill_sound_you_text_username).trim(),
+            muteMe: get("mute_my_character") === true
         };
         debug("Config", cfg);
     }
@@ -162,6 +164,10 @@
         teardown.push(() => { if (proto.start === hook) proto.start = originalStart; });
     }
 
+    // Sounds of your own character. The game plays them with play() (no position); other players'
+    // steps, shots... go through play3D(), so they are not touched. Hit, kill, damage and UI sounds stay.
+    const MY_CHARACTER = /^(step_|jump_|slide_|swsh_|aim_|reload_|melee_equip|equip|land_|weapon_)/;
+
     function hookSoundPlay(SOUND) {
         const originalPlay = SOUND.play;
         const hook = function play(name, volume, loop) {
@@ -170,6 +176,8 @@
                 if (volume === undefined && name === "headshot_0") return;
                 // Your own shots are played at 0.85
                 if (volume === 0.85 && name.startsWith("weapon_")) return;
+                // Option: every sound of your own character (steps, jump, slide, knife, reload, aim...)
+                if (cfg.muteMe && MY_CHARACTER.test(name)) return;
 
                 if (cfg.hitSounds.has(name)) {
                     hitCount++;
