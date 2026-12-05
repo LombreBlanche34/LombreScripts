@@ -2,7 +2,7 @@
 // @name         Sound Mixer
 // @author       Lombre_Blanche
 // @version      1.0.0
-// @description  One volume slider per type of sound, in 3 menus: my sounds, enemy sounds, other sounds. Plus any sound by its name. Settings: lombreModules.js
+// @description  One volume slider per type of sound, in 3 sections: my sounds, enemy sounds, other sounds. Plus any sound by its name. Settings: lombreModules.js
 // @run-at       document-start
 // @priority     10
 // ==/UserScript==
@@ -44,72 +44,77 @@
     if (kuteCtx) kuteCtx.unload = unload;
 
     // ---------- sound types ----------
-    // Three menus in Modules: "my sounds", "enemy sounds", "other sounds". First match wins.
+    // One "sound mixer" module in the Modules menu, with 3 sub-sections: my sounds, enemy sounds,
+    // other sounds (setting "my_sounds__shots" = "shots" under "my sounds"). First match wins.
     // "split" types are in both "my sounds" (played without a position) and "enemy sounds" (with one).
-    const GROUPS = { my: "lombre_my_sounds_", enemy: "lombre_enemy_sounds_", other: "lombre_other_sounds_" };
+    const PREFIX = "lombre_sound_mixer_";
+    const MY = "my_sounds", ENEMY = "enemy_sounds", OTHER = "other_sounds";
     const TYPES = [
-        { group: "my", name: "hitmarkers", test: /^(hit_|crit_)/ },
-        { group: "my", name: "kill_and_headshot", test: /^(headshot_|medal_)/ },
-        { group: "enemy", name: "damage_taken", test: /^takedmg_/ },
-        { group: "enemy", name: "bullets_near_you", test: /^(whizz_|rico_)/ },
-        { split: true, name: "reload_aim_equip", test: /^(reload_|aim_|melee_equip|pick_|gclick_|vcore|weapon_upgraded)|_(equip|inspect)$/ },
         { split: true, name: "shots", test: /^(weapon_|explosion|case_|zap_)/ },
         { split: true, name: "footsteps", test: /^step/ },
         { split: true, name: "jump_land_slide", test: /^(jump_|land_|slide_|bounce_|shoe_)/ },
         { split: true, name: "melee", test: /^(swsh_|melee_|punch_|swing_)/ },
-        { group: "other", name: "game_mode_sounds", test: /^(pop_|dom_zone_|bo_|gong_|siren_|nuke_|beep_|firesale_|instantkill_|bhop_|collect_|jug_|build_|break_)/ },
-        { group: "other", name: "taunts_and_sprays", test: /^(taunt_|spray|cough_|fart_|egg_|scare_|dragon_)/ },
-        { group: "other", name: "menu_and_store", test: /^(hover_|select_|menu_|tick_|buy_|unwrap_|store|bundle_|limited_|reward|gift_|mystery_|cheer_)/ },
-        { group: "other", name: "music_and_ambient", test: /^(ambient_|eterno_lofi|inspect_idol|inspect_monte)/ },
-        { group: "other", name: "everything_else", test: /./ }
+        { split: true, name: "reload_aim_equip", test: /^(reload_|aim_|melee_equip|pick_|gclick_|vcore|weapon_upgraded)|_(equip|inspect)$/ },
+        { group: MY, name: "hitmarkers", test: /^(hit_|crit_)/ },
+        { group: MY, name: "kill_and_headshot", test: /^(headshot_|medal_)/ },
+        { group: ENEMY, name: "damage_taken", test: /^takedmg_/ },
+        { group: ENEMY, name: "bullets_near_you", test: /^(whizz_|rico_)/ },
+        { group: OTHER, name: "game_mode_sounds", test: /^(pop_|dom_zone_|bo_|gong_|siren_|nuke_|beep_|firesale_|instantkill_|bhop_|collect_|jug_|build_|break_)/ },
+        { group: OTHER, name: "taunts_and_sprays", test: /^(taunt_|spray|cough_|fart_|egg_|scare_|dragon_)/ },
+        { group: OTHER, name: "menu_and_store", test: /^(hover_|select_|menu_|tick_|buy_|unwrap_|store|bundle_|limited_|reward|gift_|mystery_|cheer_)/ },
+        { group: OTHER, name: "music_and_ambient", test: /^(ambient_|eterno_lofi|inspect_idol|inspect_monte)/ },
+        { group: OTHER, name: "everything_else", test: /./ }
     ];
+    // TYPES is the display order; reload / equip is checked first (its names also start like shots or melee)
+    const MATCH_ORDER = [TYPES[4], ...TYPES.filter((t, i) => i !== 4)];
 
-    /** [group, setting] of a sound: ["my", "shots"], ["enemy", "footsteps"], ["other", "menu_and_store"]... */
+    /** Setting of a sound: "my_sounds__shots", "enemy_sounds__footsteps", "other_sounds__menu_and_store"... */
     function settingOf(name, positioned) {
-        for (const type of TYPES) {
-            if (type.test.test(name)) return [type.split ? (positioned ? "enemy" : "my") : type.group, type.name];
+        for (const type of MATCH_ORDER) {
+            if (type.test.test(name)) return (type.split ? (positioned ? ENEMY : MY) : type.group) + "__" + type.name;
         }
-        return ["other", "everything_else"];
+        return OTHER + "__everything_else";
     }
 
     // ---------- settings ----------
-    const DEFAULTS = { my: { status: true }, enemy: { status: true }, other: { status: true } };
-    for (const type of TYPES) {
-        if (type.split) DEFAULTS.my[type.name] = DEFAULTS.enemy[type.name] = 100;
-        else DEFAULTS[type.group][type.name] = 100;
+    const DEFAULTS = { status: true };
+    const ORDER = [];
+    for (const group of [MY, ENEMY, OTHER]) {
+        for (const type of [...TYPES].sort((a, b) => (a.split ? 0 : 1) - (b.split ? 0 : 1))) {
+            if (type.split ? group === OTHER : type.group !== group) continue;
+            DEFAULTS[group + "__" + type.name] = 100;
+            ORDER.push(group + "__" + type.name);
+        }
     }
-    DEFAULTS.other.custom_sounds = {};        // { "pop_3": 0, "weapon_4*": 50 }: exact name, or a name ending with *
-    DEFAULTS.other.show_sound_names = false;  // small list on screen of the sounds playing, to fill custom_sounds
-    const isMine = (key) => key.startsWith(GROUPS.my) || key.startsWith(GROUPS.enemy) || key.startsWith(GROUPS.other);
+    DEFAULTS[OTHER + "__custom_sounds"] = {};        // { "pop_3": 0, "weapon_4*": 50 }: exact name, or a name ending with *
+    DEFAULTS[OTHER + "__show_sound_names"] = false;  // small list on screen of the sounds playing, to fill custom_sounds
+    ORDER.push(OTHER + "__custom_sounds", OTHER + "__show_sound_names");
 
     function initStorage() {
-        for (const key of Object.keys(localStorage)) if (key.startsWith("lombre_sound_mixer_")) localStorage.removeItem(key); // 1st test build
-        for (const [group, defaults] of Object.entries(DEFAULTS)) {
-            localStorage.setItem(GROUPS[group] + "version", VERSION);
-            for (const [name, value] of Object.entries(defaults)) {
-                if (localStorage.getItem(GROUPS[group] + name) === null) localStorage.setItem(GROUPS[group] + name, JSON.stringify(value));
-            }
+        for (const key of Object.keys(localStorage)) { // settings of the test builds
+            if (/^lombre_(my|enemy|other)_sounds_/.test(key)) localStorage.removeItem(key);
+            else if (key.startsWith(PREFIX) && key !== PREFIX + "version" && !(key.slice(PREFIX.length) in DEFAULTS)) localStorage.removeItem(key);
+        }
+        localStorage.setItem(PREFIX + "version", VERSION);
+        for (const [name, value] of Object.entries(DEFAULTS)) {
+            if (localStorage.getItem(PREFIX + name) === null) localStorage.setItem(PREFIX + name, JSON.stringify(value));
         }
     }
 
     let cfg;
     function loadConfig() {
-        const get = (group, name) => {
-            const raw = localStorage.getItem(GROUPS[group] + name);
-            try { return raw === null ? DEFAULTS[group][name] : JSON.parse(raw); } catch (e) { return DEFAULTS[group][name]; }
+        const get = (name) => {
+            const raw = localStorage.getItem(PREFIX + name);
+            try { return raw === null ? DEFAULTS[name] : JSON.parse(raw); } catch (e) { return DEFAULTS[name]; }
         };
-        const groups = {};
-        for (const [group, defaults] of Object.entries(DEFAULTS)) {
-            const percent = {};
-            for (const [name, value] of Object.entries(defaults)) {
-                if (typeof value !== "number") continue;
-                const v = parseFloat(get(group, name));
-                percent[name] = Number.isFinite(v) ? Math.max(0, v) : 100;
-            }
-            groups[group] = { enabled: get(group, "status") !== false, percent };
+        const percent = {};
+        for (const [name, value] of Object.entries(DEFAULTS)) {
+            if (typeof value !== "number") continue;
+            const v = parseFloat(get(name));
+            percent[name] = Number.isFinite(v) ? Math.max(0, v) : 100;
         }
         const exact = new Map(), prefixes = [];
-        const custom = get("other", "custom_sounds");
+        const custom = get(OTHER + "__custom_sounds");
         if (custom && typeof custom === "object" && !Array.isArray(custom)) {
             for (const [key, value] of Object.entries(custom)) {
                 const v = parseFloat(value);
@@ -119,19 +124,16 @@
             }
             prefixes.sort((a, b) => b[0].length - a[0].length); // the longest prefix wins
         }
-        cfg = { groups, exact, prefixes, showNames: get("other", "show_sound_names") === true };
-        showNames(cfg.showNames);
+        cfg = { enabled: get("status") !== false, percent, exact, prefixes, showNames: get(OTHER + "__show_sound_names") === true };
+        showNames(cfg.enabled && cfg.showNames);
     }
 
     /** Volume factor for a sound (1 = unchanged) and the setting that decided it. */
     function factorOf(name, positioned) {
-        const [group, setting] = settingOf(name, positioned);
-        const label = `${group} ${setting}`;
         if (cfg.exact.has(name)) return [cfg.exact.get(name) / 100, "custom"];
         for (const [start, v] of cfg.prefixes) if (name.startsWith(start)) return [v / 100, "custom"];
-        const g = cfg.groups[group];
-        if (!g.enabled) return [1, label + " (menu off)"];
-        return [(g.percent[setting] ?? 100) / 100, label];
+        const setting = settingOf(name, positioned);
+        return [(cfg.percent[setting] ?? 100) / 100, setting.replace("__", " / ").replace(/_/g, " ")];
     }
 
     // ---------- the hook ----------
@@ -154,7 +156,7 @@
             if (typeof original !== "function") continue;
             const positioned = method !== "play";
             const hook = function (name) {
-                if (!stopped && typeof name === "string") {
+                if (!stopped && cfg.enabled && typeof name === "string") {
                     const [factor, setting] = factorOf(name, positioned);
                     if (cfg.showNames) noteSound(name, setting, factor);
                     if (factor !== 1) {
@@ -238,7 +240,7 @@
     loadConfig();
     const onSettings = (e) => {
         const key = e.detail && e.detail.key;
-        if (key && !isMine(key)) return;
+        if (key && !key.startsWith(PREFIX)) return;
         initStorage();
         loadConfig();
     };
@@ -252,10 +254,9 @@
         if (stopped) return;
         if (ui()) {
             const ranges = {};
-            for (const [group, defaults] of Object.entries(DEFAULTS)) {
-                for (const [name, value] of Object.entries(defaults)) if (typeof value === "number") ranges[GROUPS[group] + name] = [0, 200, 5];
-            }
+            for (const [name, value] of Object.entries(DEFAULTS)) if (typeof value === "number") ranges[PREFIX + name] = [0, 200, 5];
             ui().defineRanges(ranges);
+            if (ui().defineOrder) ui().defineOrder("sound_mixer", ORDER);
             return ui().checkUpdate(NAME, VERSION, VERSION_URL);
         }
         if (++tries < 120) timer = setTimeout(waitMenu, 500);

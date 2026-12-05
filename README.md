@@ -125,7 +125,7 @@ When an **enemy respawns**, a short text shows at the top of your screen: **"Nam
 ## 🎚️ Sound Mixer
 
 Change the volume of **each type of sound** on its own, from 0% (muted) to 200%.
-It adds **3 menus** in Modules:
+Its menu in Modules has **3 sections**:
 
 - **my sounds**: your shots, footsteps, jump / land / slide, melee, reload / aim / equip, hitmarkers, kill and headshot.
 - **enemy sounds**: the other players' shots, footsteps, jump / land / slide, melee, reload / aim / equip, plus the damage you take and the bullets flying near you.
@@ -138,7 +138,7 @@ It adds **3 menus** in Modules:
 
 | Setting | What it does | Default |
 |---|---|---|
-| on / off switch of each menu | Turns that menu on or off (its sounds go back to normal) | on |
+| status | Turns the script on or off | on |
 | the sliders | Volume of that type of sound (%) | 100 |
 | custom sounds (other sounds) | Volume of precise sounds, by name: `{ "pop_3": 0, "weapon_4*": 50 }`. A name ending with `*` takes every sound starting with it. Wins over the sliders | `{}` |
 | show sound names (other sounds) | Shows the last sounds played (name, menu, volume) at the bottom right, to know which name to put in custom sounds | off |

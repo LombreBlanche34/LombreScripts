@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Lombre Modules
 // @author       Lombre_Blanche
-// @version      1.0.1
+// @version      1.1.0
 // @description  Shared "Modules" menu, notifications and update checks for the Lombre scripts (load it once)
 // @run-at       document-end
 // @priority     100
@@ -9,7 +9,8 @@
 
 // Shared by every Lombre script (kovaaks.js, noCustomWeaponSounds.js...): the scripts no longer carry
 // their own copy of the menu. Their settings live in localStorage under "lombre_<module>_<setting>".
-// API: window.LombreModules = { toast, checkUpdate, defineRanges, open, close, version }
+// API: window.LombreModules = { toast, checkUpdate, defineRanges, defineOrder, open, close, version }
+// A setting named "group__name" shows under a "group" sub-section of its module.
 // Every saved setting fires window event "lombre-settings" ({ detail: { key } }, key null = several changed).
 
 (function () {
@@ -18,7 +19,7 @@
     const kuteCtx = (this && this !== window && typeof this === "object") ? this : null;
     const console = (kuteCtx && kuteCtx._console) || window.console;
     const TAG = "[LombreScripts] [LombreModules.js]";
-    const VERSION = "1.0.1";
+    const VERSION = "1.1.0";
     const Z_TOP = 2147483000; // same layer as Kute's own windows
 
     // ---------- lifecycle: one copy per page, fully removable ----------
@@ -88,6 +89,8 @@
     // ---------- settings menu ----------
     const ranges = { ...inheritedRanges }; // key -> [min, max, step], filled by the modules
     const defineRanges = (map) => Object.assign(ranges, map);
+    const orders = {}; // module -> setting names in display order (sub-sections follow their first setting)
+    const defineOrder = (module, names) => { orders[module] = names; };
     const rangeFor = (key, value) => ranges[key] || (Number.isInteger(value) && Math.abs(value) >= 50
         ? [0, Math.max(1000, Math.abs(value) * 2), 1]
         : [0, Math.max(1, Math.abs(value) * 4), 0.01]);
@@ -126,9 +129,22 @@
     function renderModule(module, params) {
         const status = params.status;
         const version = params.version ? params.version.value : null;
-        const body = Object.entries(params)
+        const order = orders[module] || [];
+        const rank = (name) => { const i = order.indexOf(name); return i === -1 ? order.length : i; };
+        const entries = Object.entries(params)
             .filter(([name]) => name !== "status" && name !== "version")
-            .map(([name, data]) => renderSetting(name, data)).join("");
+            .sort((a, b) => rank(a[0]) - rank(b[0]));
+        const groups = new Map(); // "" = no sub-section
+        for (const [name, data] of entries) {
+            const cut = name.indexOf("__");
+            const group = cut === -1 ? "" : name.slice(0, cut);
+            if (!groups.has(group)) groups.set(group, []);
+            groups.get(group).push(renderSetting(cut === -1 ? name : name.slice(cut + 2), data));
+        }
+        const body = [...groups].sort((a, b) => (a[0] === "" ? -1 : b[0] === "" ? 1 : 0)).map(([group, html]) => group === ""
+            ? html.join("")
+            : `<div class="ls-group"><div class="ls-group-title" data-action="collapse"><span class="ls-arrow">▼</span>${esc(group.replace(/_/g, " "))}</div>
+                <div class="ls-group-body">${html.join("")}</div></div>`).join("");
         return `<section class="ls-module" data-module="${esc(module)}">
             <header class="ls-header" data-action="collapse">
                 <span class="ls-arrow">▼</span>
@@ -184,6 +200,11 @@
         #lombreMenuWindow .ls-small span::before{width:16px;height:16px}
         #lombreMenuWindow .ls-small input:checked+span{background:#4CAF50}
         #lombreMenuWindow .ls-small input:checked+span::before{transform:translateX(22px)}
+        #lombreMenuWindow .ls-group{margin:0 0 14px;border:1px solid rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+        #lombreMenuWindow .ls-group-title{background:rgba(255,255,255,.06);padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:15px;user-select:none}
+        #lombreMenuWindow .ls-group-title:hover{background:rgba(255,255,255,.1)}
+        #lombreMenuWindow .ls-group-body{padding:16px 14px 0}
+        #lombreMenuWindow .ls-group.ls-collapsed .ls-group-body{display:none}
         #lombreMenuWindow .ls-empty{color:rgba(255,255,255,.4);text-align:center;padding:80px 20px;font-size:16px}
     `;
 
@@ -390,7 +411,7 @@
     teardown.push(() => clearTimeout(timer));
 
     // ---------- public API ----------
-    const api = { version: VERSION, toast, checkUpdate, defineRanges, open, close, readStored, _ranges: ranges };
+    const api = { version: VERSION, toast, checkUpdate, defineRanges, defineOrder, open, close, readStored, _ranges: ranges };
     window.LombreModules = api;
     window.hideCustomPopup = close; // older Lombre scripts call this
     teardown.push(() => {
