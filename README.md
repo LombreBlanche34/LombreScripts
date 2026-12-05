@@ -5,6 +5,7 @@ Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client, by L
 - [Kovaaks Simulator](#-kovaaks-simulator): satisfying hit and kill sounds
 - [No Custom Weapon Sounds](#-no-custom-weapon-sounds): no more weird skin sounds
 - [No Skins](#-no-skins): everyone with default skins, clean and easy to read
+- [Spawn Alert](#-spawn-alert): a short text when an enemy respawns
 - [Install in 1 minute](#install-1-minute)
 
 ---
@@ -92,6 +93,30 @@ Easier to read fights, and no flashy skins in your face.
 
 ---
 
+## 🔔 Spawn Alert
+
+When an **enemy respawns**, a short text shows at the top of your screen: **"Name spawned"**.
+
+- **The name only**, never where the enemy is.
+- In **FFA**: every other player. In **team modes**: only the other team.
+- Your own spawn (and the players already alive when you spawn) don't trigger it.
+
+![Spawn Alert in game](media/spawn-alert.jpg)
+
+<details>
+<summary><b>Settings</b> (in the <b>Modules</b> menu)</summary>
+
+| Setting | What it does | Default |
+|---|---|---|
+| status | Turns the script on or off | on |
+| display time | How long the text stays (ms) | 2000 |
+| text color | Color of the text | #ff5c5c |
+| text size | Size of the text (px) | 22 |
+
+</details>
+
+---
+
 ## ⚙️ Lombre Modules
 
 Adds the **Modules** button to the Krunker menu, with the settings of all the scripts (search, import / export, reset).
@@ -135,7 +160,7 @@ When a new version is out, a message shows up in game. Run the install again (Op
 
 ## Uninstall
 
-Delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`.
+Delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`, `spawnAlert.js`.
 
 ## Help
 
