@@ -125,11 +125,12 @@ When an **enemy respawns**, a short text shows at the top of your screen: **"Nam
 ## 🎚️ Sound Mixer
 
 Change the volume of **each type of sound** on its own, from 0% (muted) to 200%.
-Its menu in Modules has **3 sections**:
+Its menu in Modules has **4 sections**:
 
 - **my sounds**: your shots, footsteps, jump / land / slide, melee, reload / aim / equip, hitmarkers, kill and headshot.
 - **enemy sounds**: the other players' shots, footsteps, jump / land / slide, melee, reload / aim / equip, plus the damage you take and the bullets flying near you.
-- **other sounds**: game mode sounds, taunts and sprays, menu and store, music and ambient, everything else, and **any single sound** by its name.
+- **ally sounds**: one slider for **every sound your teammates make** (team modes). Put it at 0 to mute your allies.
+- **other sounds**: game mode sounds, countdown, taunts and sprays, menu and store, music and ambient, everything else, and **any single sound** by its name.
 
 ![Sound Mixer in the Modules menu](media/sound-mixer.jpg)
 
@@ -146,6 +147,7 @@ Its menu in Modules has **3 sections**:
 **Good to know:**
 - 0% mutes the sound. Above 100%, a sound can only go up to the game's max volume.
 - The other scripts still apply: if **Kovaaks** mutes a sound, the Sound Mixer can't bring it back.
+- To know who is an ally, the script reads each player's **team** when they appear (never where they are).
 
 </details>
 

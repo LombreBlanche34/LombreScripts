@@ -1,1 +1,1 @@
-1.0.1;Shows a notice when lombreModules.js is missing
+1.1.0;New: ally sounds slider (mute your teammates). Countdown sounds are now in game mode sounds

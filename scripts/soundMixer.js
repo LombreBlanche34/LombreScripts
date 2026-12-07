@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Sound Mixer
 // @author       Lombre_Blanche
-// @version      1.0.1
+// @version      1.1.0
 // @description  One volume slider per type of sound, in 3 sections: my sounds, enemy sounds, other sounds. Plus any sound by its name. Settings: lombreModules.js
 // @run-at       document-start
 // @priority     10
@@ -9,7 +9,7 @@
 
 // How: the game plays every sound through window.SOUND: play() for sounds without a position (yours,
 // hitmarkers, menus...) and play3D / play3Dv / play3Dv2 / play3DL for sounds with a position (other
-// players). The script catches window.SOUND as soon as the game creates it, before the other scripts,
+// players; for teammates it also checks the team of the player, see "allies"). The script catches window.SOUND as soon as the game creates it, before the other scripts,
 // and changes the volume given to these functions. Nothing is sent to the server.
 
 (function () {
@@ -19,7 +19,7 @@
     const console = (kuteCtx && kuteCtx._console) || window.console;
 
     const NAME = "soundMixer.js";
-    const VERSION = "1.0.1";
+    const VERSION = "1.1.0";
     const TAG = "[LombreScripts] [soundMixer.js]";
     const VERSION_URL = "https://raw.githubusercontent.com/LombreBlanche34/LombreScripts/main/versions/soundMixer.txt";
     const info = (...a) => console.log(TAG, ...a);
@@ -48,7 +48,7 @@
     // other sounds (setting "my_sounds__shots" = "shots" under "my sounds"). First match wins.
     // "split" types are in both "my sounds" (played without a position) and "enemy sounds" (with one).
     const PREFIX = "lombre_sound_mixer_";
-    const MY = "my_sounds", ENEMY = "enemy_sounds", OTHER = "other_sounds";
+    const MY = "my_sounds", ENEMY = "enemy_sounds", ALLY = "ally_sounds", OTHER = "other_sounds";
     const TYPES = [
         { split: true, name: "shots", test: /^(weapon_|explosion|case_|zap_)/ },
         { split: true, name: "footsteps", test: /^step/ },
@@ -59,7 +59,7 @@
         { group: MY, name: "kill_and_headshot", test: /^(headshot_|medal_)/ },
         { group: ENEMY, name: "damage_taken", test: /^takedmg_/ },
         { group: ENEMY, name: "bullets_near_you", test: /^(whizz_|rico_)/ },
-        { group: OTHER, name: "game_mode_sounds", test: /^(pop_|dom_zone_|bo_|gong_|siren_|nuke_|beep_|firesale_|instantkill_|bhop_|collect_|jug_|build_|break_)/ },
+        { group: OTHER, name: "game_mode_sounds", test: /^(pop_|cntd_|woosh_|dom_zone_|bo_|gong_|siren_|nuke_|beep_|firesale_|instantkill_|bhop_|collect_|jug_|build_|break_)/ },
         { group: OTHER, name: "taunts_and_sprays", test: /^(taunt_|spray|cough_|fart_|egg_|scare_|dragon_)/ },
         { group: OTHER, name: "menu_and_store", test: /^(hover_|select_|menu_|tick_|buy_|unwrap_|store|bundle_|limited_|reward|gift_|mystery_|cheer_)/ },
         { group: OTHER, name: "music_and_ambient", test: /^(ambient_|eterno_lofi|inspect_idol|inspect_monte)/ },
@@ -89,6 +89,9 @@
     DEFAULTS[OTHER + "__custom_sounds"] = {};        // { "pop_3": 0, "weapon_4*": 50 }: exact name, or a name ending with *
     DEFAULTS[OTHER + "__show_sound_names"] = false;  // small list on screen of the sounds playing, to fill custom_sounds
     ORDER.push(OTHER + "__custom_sounds", OTHER + "__show_sound_names");
+    // Your teammates (team modes): every sound they make uses this slider instead of the enemy ones
+    DEFAULTS[ALLY + "__all_ally_sounds"] = 100;
+    ORDER.splice(ORDER.indexOf(OTHER + "__game_mode_sounds"), 0, ALLY + "__all_ally_sounds");
 
     function initStorage() {
         for (const key of Object.keys(localStorage)) { // settings of the test builds
@@ -129,9 +132,10 @@
     }
 
     /** Volume factor for a sound (1 = unchanged) and the setting that decided it. */
-    function factorOf(name, positioned) {
+    function factorOf(name, positioned, ally) {
         if (cfg.exact.has(name)) return [cfg.exact.get(name) / 100, "custom"];
         for (const [start, v] of cfg.prefixes) if (name.startsWith(start)) return [v / 100, "custom"];
+        if (ally) return [(cfg.percent[ALLY + "__all_ally_sounds"] ?? 100) / 100, "ally sounds"];
         const setting = settingOf(name, positioned);
         return [(cfg.percent[setting] ?? 100) / 100, setting.replace("__", " / ").replace(/_/g, " ")];
     }
@@ -155,19 +159,23 @@
             const original = SOUND[method];
             if (typeof original !== "function") continue;
             const positioned = method !== "play";
-            const hook = function (name) {
+            // callerArgs: arguments of game.playerSound(sound, playerId, ...) when it is the caller
+            const run = function (self, args, callerArgs) {
+                const name = args[0];
                 if (!stopped && cfg.enabled && typeof name === "string") {
-                    const [factor, setting] = factorOf(name, positioned);
+                    const ally = positioned && !!callerArgs && callerArgs[0] === name && isAllyId(callerArgs[1]);
+                    const [factor, setting] = factorOf(name, positioned, ally);
                     if (cfg.showNames) noteSound(name, setting, factor);
                     if (factor !== 1) {
-                        const args = Array.prototype.slice.call(arguments);
-                        while (args.length <= at) args.push(undefined);
-                        args[at] = scaled(args[at], factor);
-                        return original.apply(this, args);
+                        const copy = Array.prototype.slice.call(args);
+                        while (copy.length <= at) copy.push(undefined);
+                        copy[at] = scaled(copy[at], factor);
+                        return original.apply(self, copy);
                     }
                 }
-                return original.apply(this, arguments);
+                return original.apply(self, args);
             };
+            const hook = positioned && makeSloppy ? makeSloppy(run) : function () { return run(this, arguments, null); };
             SOUND[method] = hook;
             teardown.push(() => { if (SOUND[method] === hook) SOUND[method] = original; });
         }
@@ -211,6 +219,154 @@
         })();
         teardown.push(() => clearTimeout(id));
     }
+
+    // ---------- allies: who is in your team ----------
+    // The game plays the other players' sounds from game.playerSound(sound, playerId, ...), which calls
+    // SOUND.play3D... The hook reads playerId from its caller (see makeSloppy). The teams come from the
+    // server's "0" message (players appearing: id, team, account) and "a" (your account), read only.
+    // Never the position of anyone.
+    const teamOf = new Map(); // player id -> team (null in FFA)
+    let myAccount = null, mySid = null, myTeam = null;
+    function isAllyId(id) {
+        if (typeof id !== "number" || id === mySid || myTeam == null) return false;
+        const team = teamOf.get(id);
+        return team != null && team === myTeam;
+    }
+
+    // Reading the caller's arguments needs a non-strict function (this file is strict): built once.
+    let makeSloppy = null;
+    try {
+        makeSloppy = new Function("run", "return function lombreMixer3D() { var a = null; try { var c = lombreMixer3D.caller; a = c && c.arguments; } catch (e) { } return run(this, arguments, a); };");
+    } catch (e) { info("Allies can't be told apart here (eval blocked)"); }
+
+    // minimal msgpack reader (only what the game sends)
+    function decode(u) {
+        const view = new DataView(u.buffer, u.byteOffset, u.byteLength);
+        const text = new TextDecoder();
+        let pos = 0;
+        const str = (n) => { const s = text.decode(u.subarray(pos, pos + n)); pos += n; return s; };
+        const arr = (n) => { const a = new Array(n); for (let i = 0; i < n; i++) a[i] = read(); return a; };
+        const map = (n) => { const o = {}; for (let i = 0; i < n; i++) { const k = read(); o[k] = read(); } return o; };
+        function read() {
+            const b = u[pos++];
+            if (b <= 0x7f) return b;
+            if (b >= 0xe0) return b - 0x100;
+            if ((b & 0xe0) === 0xa0) return str(b & 0x1f);
+            if ((b & 0xf0) === 0x90) return arr(b & 0x0f);
+            if ((b & 0xf0) === 0x80) return map(b & 0x0f);
+            let v;
+            switch (b) {
+                case 0xc0: return null;
+                case 0xc2: return false;
+                case 0xc3: return true;
+                case 0xc4: v = u[pos]; pos += 1 + v; return null;
+                case 0xc5: v = view.getUint16(pos); pos += 2 + v; return null;
+                case 0xc6: v = view.getUint32(pos); pos += 4 + v; return null;
+                case 0xca: v = view.getFloat32(pos); pos += 4; return v;
+                case 0xcb: v = view.getFloat64(pos); pos += 8; return v;
+                case 0xcc: return u[pos++];
+                case 0xcd: v = view.getUint16(pos); pos += 2; return v;
+                case 0xce: v = view.getUint32(pos); pos += 4; return v;
+                case 0xcf: v = Number(view.getBigUint64(pos)); pos += 8; return v;
+                case 0xd0: return view.getInt8(pos++);
+                case 0xd1: v = view.getInt16(pos); pos += 2; return v;
+                case 0xd2: v = view.getInt32(pos); pos += 4; return v;
+                case 0xd3: v = Number(view.getBigInt64(pos)); pos += 8; return v;
+                case 0xd9: v = u[pos++]; return str(v);
+                case 0xda: v = view.getUint16(pos); pos += 2; return str(v);
+                case 0xdb: v = view.getUint32(pos); pos += 4; return str(v);
+                case 0xdc: v = view.getUint16(pos); pos += 2; return arr(v);
+                case 0xdd: v = view.getUint32(pos); pos += 4; return arr(v);
+                case 0xde: v = view.getUint16(pos); pos += 2; return map(v);
+                case 0xdf: v = view.getUint32(pos); pos += 4; return map(v);
+                default: throw new Error("msgpack type " + b.toString(16));
+            }
+        }
+        return read();
+    }
+    function messageType(u) {
+        let i = 0;
+        if ((u[0] & 0xf0) === 0x90) i = 1; else if (u[0] === 0xdc) i = 3; else return null;
+        const b = u[i];
+        if ((b & 0xe0) !== 0xa0) return null;
+        const n = b & 0x1f;
+        if (n === 0 || n > 6) return null;
+        let s = "";
+        for (let j = 1; j <= n; j++) s += String.fromCharCode(u[i + j]);
+        return s;
+    }
+    const F = { ID: 1, NAME: 5, TEAM: 9, NAME_AGAIN: 28, ACCOUNT: 31 }; // fields of a player block in "0"
+    function blockSize(p) {
+        for (let i = F.ACCOUNT + 1; i < p.length; i++) {
+            if (typeof p[i] === "string" && p[i].length === p[0].length && typeof p[i + F.ID] === "number"
+                && typeof p[i + F.NAME] === "string" && p[i + F.NAME] === p[i + F.NAME_AGAIN]) return i;
+        }
+        return p.length;
+    }
+    function onPlayers(p) {
+        if (!Array.isArray(p) || typeof p[0] !== "string") return;
+        const size = blockSize(p);
+        for (let i = 0; i + F.ACCOUNT < p.length; i += size) {
+            const id = p[i + F.ID], team = p[i + F.TEAM];
+            if (typeof id !== "number") continue;
+            teamOf.set(id, team);
+            if (myAccount !== null && p[i + F.ACCOUNT] === myAccount) { mySid = id; myTeam = team; }
+        }
+    }
+    function onMessage(data) {
+        if (stopped || !(data instanceof ArrayBuffer) || data.byteLength < 4) return;
+        const u = new Uint8Array(data);
+        const type = messageType(u);
+        if (type !== "0" && type !== "a" && type !== "init") return;
+        try {
+            const msg = decode(u);
+            if (type === "0") onPlayers(msg[1]);
+            else if (type === "a") myAccount = typeof msg[2] === "number" ? msg[2] : myAccount;
+            else { teamOf.clear(); mySid = null; myTeam = null; } // new game
+        } catch (e) { }
+    }
+    window.__lombreMixerTeams = () => ({ mySid, myTeam, teams: [...teamOf] }); // for debugging
+    // read-only hook of the game socket's message handlers (the game first, then this script)
+    (function hookSocket() {
+        if (!makeSloppy) return;
+        const proto = WebSocket.prototype;
+        const onmessage = Object.getOwnPropertyDescriptor(proto, "onmessage");
+        const addEventListener = proto.addEventListener;
+        const removeEventListener = proto.removeEventListener;
+        const wrapped = new WeakMap(), originals = new WeakMap();
+        const wrap = (fn) => {
+            let w = wrapped.get(fn);
+            if (!w) {
+                w = function (event) {
+                    const result = fn.apply(this, arguments);
+                    try { onMessage(event && event.data); } catch (e) { }
+                    return result;
+                };
+                wrapped.set(fn, w);
+                originals.set(w, fn);
+            }
+            return w;
+        };
+        Object.defineProperty(proto, "onmessage", {
+            configurable: true,
+            enumerable: onmessage.enumerable,
+            get() { const current = onmessage.get.call(this); return (current && originals.get(current)) || current; },
+            set(fn) { onmessage.set.call(this, typeof fn === "function" ? wrap(fn) : fn); }
+        });
+        proto.addEventListener = function (type, fn, options) {
+            if (type === "message" && typeof fn === "function") return addEventListener.call(this, type, wrap(fn), options);
+            return addEventListener.apply(this, arguments);
+        };
+        proto.removeEventListener = function (type, fn, options) {
+            if (type === "message" && typeof fn === "function" && wrapped.has(fn)) return removeEventListener.call(this, type, wrapped.get(fn), options);
+            return removeEventListener.apply(this, arguments);
+        };
+        teardown.push(() => {
+            Object.defineProperty(proto, "onmessage", onmessage);
+            if (proto.addEventListener !== addEventListener) proto.addEventListener = addEventListener;
+            if (proto.removeEventListener !== removeEventListener) proto.removeEventListener = removeEventListener;
+        });
+    })();
 
     // ---------- "show sound names": the last sounds, bottom right ----------
     let box = null;
