@@ -1,0 +1,49 @@
+# Builds the browser extension (extension/ + scripts/) into LombreScripts-extension.zip
+# and puts it in the "extension" release, so the download link never changes:
+#   https://github.com/LombreBlanche34/LombreScripts/releases/download/extension/LombreScripts-extension.zip
+name: Browser extension
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/**", "extension/**", ".github/workflows/extension.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extension
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the commit count gives the extension version
+
+      - name: Build the ZIP
+        run: |
+          version="1.0.$(git rev-list --count HEAD)"
+          mkdir -p build
+          cp extension/browser.js build/
+          cp -r scripts build/scripts
+          jq --arg v "$version" '.version = $v' extension/manifest.json > build/manifest.json
+          (cd build && zip -r -X ../LombreScripts-extension.zip .)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f extension
+          git push -f origin refs/tags/extension
+          notes="Browser extension (Pearl, Chrome...), version $VERSION. Install: see the README."
+          if gh release view extension >/dev/null 2>&1; then
+            gh release edit extension --title "Browser extension $VERSION" --notes "$notes"
+          else
+            gh release create extension --title "Browser extension $VERSION" --notes "$notes"
+          fi
+          gh release upload extension LombreScripts-extension.zip --clobber

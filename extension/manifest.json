@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "LombreScripts",
+  "version": "0.0.0",
+  "description": "Krunker scripts by Lombre_Blanche: Kovaaks Simulator, No Custom Weapon Sounds, No Skins, Spawn Alert, Sound Mixer.",
+  "homepage_url": "https://github.com/LombreBlanche34/LombreScripts",
+  "content_scripts": [
+    {
+      "matches": ["*://krunker.io/*", "*://*.krunker.io/*"],
+      "js": ["browser.js", "scripts/noSkins.js", "scripts/soundMixer.js", "scripts/spawnAlert.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://krunker.io/*", "*://*.krunker.io/*"],
+      "js": ["scripts/lombreModules.js", "scripts/kovaaks.js", "scripts/noCustomWeaponSounds.js"],
+      "run_at": "document_end",
+      "world": "MAIN"
+    }
+  ]
+}
