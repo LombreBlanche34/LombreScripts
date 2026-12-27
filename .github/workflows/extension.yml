@@ -1,12 +1,14 @@
 # Builds the browser extension (extension/ + scripts/) into LombreScripts-extension.zip
-# and puts it in the "extension" release, so the download link never changes:
+# and the Pearl game pack (pearl/ + scripts/) into LombreScripts.pearl,
+# and puts both in the "extension" release, so the download links never change:
 #   https://github.com/LombreBlanche34/LombreScripts/releases/download/extension/LombreScripts-extension.zip
+#   https://github.com/LombreBlanche34/LombreScripts/releases/download/extension/LombreScripts.pearl
 name: Browser extension
 
 on:
   push:
     branches: [main]
-    paths: ["scripts/**", "extension/**", ".github/workflows/extension.yml"]
+    paths: ["scripts/**", "extension/**", "pearl/**", ".github/workflows/extension.yml"]
   workflow_dispatch:
 
 permissions:
@@ -34,16 +36,30 @@ jobs:
           (cd build && zip -r -X ../LombreScripts-extension.zip .)
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
+      # Pearl game pack: a zip with game.json at its root (https://pearl.cuffuffles.dev/mods.html).
+      # Pearl runs the scripts of one moment (@run-at) in the order of their file names,
+      # so the numbers keep the extension's order. No browser.js: the scripts are not in the extension.
+      - name: Build the Pearl game pack
+        run: |
+          mkdir -p pack/scripts
+          cp pearl/game.json pearl/icon.png pack/
+          i=1
+          for name in noSkins soundMixer spawnAlert lombreModules kovaaks noCustomWeaponSounds; do
+            cp "scripts/$name.js" "pack/scripts/$i-$name.js"
+            i=$((i + 1))
+          done
+          (cd pack && zip -r -X ../LombreScripts.pearl .)
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git tag -f extension
           git push -f origin refs/tags/extension
-          notes="Browser extension (Pearl, Chrome...), version $VERSION. Install: see the README."
+          notes="Browser extension (Pearl, Chrome...) and Pearl game pack, version $VERSION. Install: see the README."
           if gh release view extension >/dev/null 2>&1; then
             gh release edit extension --title "Browser extension $VERSION" --notes "$notes"
           else
             gh release create extension --title "Browser extension $VERSION" --notes "$notes"
           fi
-          gh release upload extension LombreScripts-extension.zip --clobber
+          gh release upload extension LombreScripts-extension.zip LombreScripts.pearl --clobber

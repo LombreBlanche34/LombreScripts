@@ -1,1 +1,1 @@
-1.1.1;Browser extension: the update message says how to update it
+1.1.2;Pearl game pack: the update message says how to update it

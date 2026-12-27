@@ -9,6 +9,7 @@ Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client and f
 - [Sound Mixer](#%EF%B8%8F-sound-mixer): the volume of every type of sound, one by one
 - [Install in 1 minute](#install-1-minute) (Kute)
 - [Install in the browser](#install-in-the-browser-pearl-chrome) (Pearl, Chrome...)
+- [Install in Pearl as a game pack](#install-in-pearl-as-a-game-pack) (Pearl only)
 
 ---
 
@@ -203,6 +204,19 @@ The scripts come as an extension, with the same **Modules** menu and the same se
 
 ---
 
+## Install in Pearl as a game pack
+
+In **Pearl**, you can also get the scripts as a **game pack**: one file, nothing to extract, no developer mode.
+
+1. **[Click here to download the game pack](https://github.com/LombreBlanche34/LombreScripts/releases/download/extension/LombreScripts.pearl)** (`LombreScripts.pearl`).
+2. Open the file: Pearl shows what is in it (6 scripts) and adds it.
+   If you already have Krunker in Pearl (another pack, like cuffuffles' one), Pearl asks: **add it as a new game**, or use **Merge packs** to get both packs in one Krunker.
+3. Start Krunker from Pearl (**Krunker LombreScripts** if you added it as a new game).
+
+> ⚠️ Use the game pack **or** the extension, not both: the scripts would run twice.
+
+---
+
 ## Use
 
 - In game, press **Esc** and click **Modules** to change the settings.
@@ -214,11 +228,13 @@ When a new version is out, a message shows up in game. Your settings are kept.
 
 - **Kute:** run the install again (Option A or B): it replaces the old files.
 - **Browser:** download the ZIP again and extract it **over the old folder** (replace the files). Then on the extensions page, click the **reload arrow** on LombreScripts and reload Krunker.
+- **Pearl game pack:** download `LombreScripts.pearl` again, open it and choose **Update**. Your settings and the mods you added yourself stay.
 
 ## Uninstall
 
 - **Kute:** delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`, `spawnAlert.js`, `soundMixer.js`.
 - **Browser:** on the extensions page, click **Remove** on LombreScripts, then delete the folder.
+- **Pearl game pack:** open `chrome://gaming` and remove **Krunker LombreScripts**. If you merged it into another Krunker, choose **Mods** on that game and switch off the 6 LombreScripts scripts.
 
 ## Help
 
