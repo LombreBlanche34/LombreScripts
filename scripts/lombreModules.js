@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Lombre Modules
 // @author       Lombre_Blanche
-// @version      1.1.0
+// @version      1.1.1
 // @description  Shared "Modules" menu, notifications and update checks for the Lombre scripts (load it once)
 // @run-at       document-end
 // @priority     100
@@ -19,7 +19,7 @@
     const kuteCtx = (this && this !== window && typeof this === "object") ? this : null;
     const console = (kuteCtx && kuteCtx._console) || window.console;
     const TAG = "[LombreScripts] [LombreModules.js]";
-    const VERSION = "1.1.0";
+    const VERSION = "1.1.1";
     const Z_TOP = 2147483000; // same layer as Kute's own windows
 
     // ---------- lifecycle: one copy per page, fully removable ----------
@@ -81,7 +81,10 @@
             localStorage.setItem(stamp, String(Date.now()));
             const [latest = "", change = ""] = (await response.text()).trim().split(";");
             if (latest.trim() && newer(latest.trim(), version)) {
-                toast(`${name}: new version ${latest.trim()} (you have ${version})\n${change}\nRun the installer again to update.`, "info", 10000);
+                const how = window.__lombreBrowserExtension
+                    ? "Download the extension ZIP again, extract it over the old folder, then click the reload arrow on LombreScripts in your extensions page and reload Krunker."
+                    : "Run the installer again to update.";
+                toast(`${name}: new version ${latest.trim()} (you have ${version})\n${change}\n${how}`, "info", 10000);
             }
         } catch (e) { /* offline, GitHub down: try again next time */ }
     }

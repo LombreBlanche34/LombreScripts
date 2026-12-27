@@ -1,13 +1,14 @@
 # LombreScripts
 
-Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client, by Lombre_Blanche.
+Krunker scripts for the **[Kute](https://github.com/NullDev/Kute)** client and for your **browser** (Pearl, Chrome...), by Lombre_Blanche.
 
 - [Kovaaks Simulator](#-kovaaks-simulator): satisfying hit and kill sounds
 - [No Custom Weapon Sounds](#-no-custom-weapon-sounds): no more weird skin sounds
 - [No Skins](#-no-skins): everyone with default skins, clean and easy to read
 - [Spawn Alert](#-spawn-alert): a short text when an enemy respawns
 - [Sound Mixer](#%EF%B8%8F-sound-mixer): the volume of every type of sound, one by one
-- [Install in 1 minute](#install-1-minute)
+- [Install in 1 minute](#install-1-minute) (Kute)
+- [Install in the browser](#install-in-the-browser-pearl-chrome) (Pearl, Chrome...)
 
 ---
 
@@ -186,18 +187,38 @@ If it's missing, the scripts still work and show a notice: click **How to instal
 
 ---
 
+## Install in the browser (Pearl, Chrome...)
+
+For those who play Krunker in a browser: **Pearl**, Chrome, Edge, Brave, Opera GX...
+The scripts come as an extension, with the same **Modules** menu and the same settings.
+
+1. **[Click here to download the extension](https://github.com/LombreBlanche34/LombreScripts/releases/download/extension/LombreScripts-extension.zip)**.
+2. Right-click the ZIP, then **Extract All**. Keep the folder somewhere you won't delete it (Documents for example): the browser loads the scripts from it.
+3. Open the **extensions page** of your browser: type `chrome://extensions` in the address bar (or open it from the browser's menu).
+4. Turn on **Developer mode** (top right).
+5. Click **Load unpacked** and choose the extracted folder (the one with `manifest.json` inside).
+6. **Reload Krunker**.
+
+> ⚠️ Don't use the browser extension and Kute's install at the same time in the same place: on Kute, use the Kute install above.
+
+---
+
 ## Use
 
 - In game, press **Esc** and click **Modules** to change the settings.
-- Turn a script off: **Kute settings, Client, Manage Userscripts**, and untick it.
+- Turn a script off: its **status** setting in the Modules menu. On Kute you can also use **Kute settings, Client, Manage Userscripts**, and untick it.
 
 ## Update
 
-When a new version is out, a message shows up in game. Run the install again (Option A or B): it replaces the old files. Your settings are kept.
+When a new version is out, a message shows up in game. Your settings are kept.
+
+- **Kute:** run the install again (Option A or B): it replaces the old files.
+- **Browser:** download the ZIP again and extract it **over the old folder** (replace the files). Then on the extensions page, click the **reload arrow** on LombreScripts and reload Krunker.
 
 ## Uninstall
 
-Delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`, `spawnAlert.js`, `soundMixer.js`.
+- **Kute:** delete the files in `Documents\kute\scripts`: `lombreModules.js`, `kovaaks.js`, `noCustomWeaponSounds.js`, `noSkins.js`, `spawnAlert.js`, `soundMixer.js`.
+- **Browser:** on the extensions page, click **Remove** on LombreScripts, then delete the folder.
 
 ## Help
 
